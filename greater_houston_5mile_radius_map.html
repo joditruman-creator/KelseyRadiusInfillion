@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Greater Houston Area — 5-Mile Radius Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a1a; }
+    header { background: #fff; border-bottom: 1px solid #e0e0dc; padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
+    header h1 { font-size: 18px; font-weight: 500; }
+    header span { font-size: 13px; color: #888; }
+    #map { width: 100%; height: calc(100vh - 56px - 200px); }
+    #legend { background: #fff; border-top: 1px solid #e0e0dc; padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 10px 20px; }
+    .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #555; cursor: pointer; }
+    .dot { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; color: #fff; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Greater Houston Area Communities — 5-Mile Radius Map</h1>
+    <span>21 locations &nbsp;|&nbsp; Each circle = 5-mile radius</span>
+  </header>
+  <div id="map"></div>
+  <div id="legend"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const locations = [
+      { label:"1",  name:"5730 Pedernales Bend Ln, Fulshear, TX 77441",      lat:29.6981, lng:-95.9121 },
+      { label:"2",  name:"523 Marek Fareway Ct, Sugar Land, TX 77469",        lat:29.5513, lng:-95.6607 },
+      { label:"3",  name:"7733 Lifestyle Blvd, Fulshear, TX 77441",           lat:29.7012, lng:-95.8887 },
+      { label:"4",  name:"21875 Zion Dr, Porter, TX 77365",                   lat:30.1268, lng:-95.3202 },
+      { label:"5",  name:"25125 Heritage Grand Cir, Katy, TX 77494",          lat:29.7880, lng:-95.8241 },
+      { label:"6",  name:"707 Del Webb Blvd, Richmond, TX 77469",             lat:29.5557, lng:-95.7387 },
+      { label:"7",  name:"1610 Tuscan Village Dr, League City, TX 77573",     lat:29.4671, lng:-95.0835 },
+      { label:"8",  name:"634 Del Webb Blvd, Spring, TX 77382",               lat:30.1046, lng:-95.4726 },
+      { label:"9",  name:"300 Bonterra Blvd, Montgomery, TX 77316",           lat:30.3465, lng:-95.6957 },
+      { label:"10", name:"19201 Canyon Lake Springs, Cypress, TX",            lat:30.0105, lng:-95.7172 },
+      { label:"11", name:"1548 N Riviera Cir, Pearland, TX 77581",            lat:29.5669, lng:-95.2813 },
+      { label:"12", name:"3119 Flower Field Ln, Pearland, TX 77584",          lat:29.5139, lng:-95.3501 },
+      { label:"13", name:"1 Lake Windsor Cir, Conroe, TX 77384",              lat:30.3282, lng:-95.5432 },
+      { label:"14", name:"21822 Golden Putt Dr, Porter, TX 77365",            lat:30.1301, lng:-95.3251 },
+      { label:"15", name:"5402 Dream Way, Manvel, TX 77578",                  lat:29.4611, lng:-95.3569 },
+      { label:"16", name:"1326 Hidden Oaks Dr, Tomball, TX 77375",            lat:30.1018, lng:-95.6372 },
+      { label:"17", name:"1 E Windsor Hills Cir, Conroe, TX 77384",           lat:30.3295, lng:-95.5418 },
+      { label:"18", name:"6804 Westview Dr, Houston, TX 77055",               lat:29.7758, lng:-95.4835 },
+      { label:"19", name:"29031 Karloo Walk Ct, Katy, TX",                    lat:29.8220, lng:-95.9301 },
+      { label:"20", name:"18926 Mystic Maple Ln, Cypress, TX 77433",          lat:29.9612, lng:-95.7041 },
+      { label:"21", name:"7218 Commons Walk Ln, Humble, TX 77396",            lat:29.9862, lng:-95.2191 }
+    ];
+
+    const colors = [
+      "#E24B4A","#378ADD","#1D9E75","#BA7517","#7F77DD",
+      "#D4537E","#639922","#D85A30","#185FA5","#0F6E56",
+      "#993C1D","#533489","#3B6D11","#854F0B","#A32D2D",
+      "#0C447C","#D85A30","#27500A","#533556","#085041","#442D13"
+    ];
+
+    const map = L.map('map');
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 15
+    }).addTo(map);
+
+    const RADIUS = 8046.72;
+    const legend = document.getElementById('legend');
+
+    locations.forEach((loc, i) => {
+      const color = colors[i];
+
+      L.circle([loc.lat, loc.lng], {
+        radius: RADIUS, color, fillColor: color, fillOpacity: 0.08, weight: 1.8
+      }).addTo(map);
+
+      const icon = L.divIcon({
+        className: '',
+        html: `<div style="background:${color};color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.35);font-family:sans-serif">${loc.label}</div>`,
+        iconSize: [24, 24], iconAnchor: [12, 12]
+      });
+
+      const marker = L.marker([loc.lat, loc.lng], { icon })
+        .addTo(map)
+        .bindPopup(`<strong>${loc.label}. ${loc.name}</strong><br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.name)}" target="_blank" style="font-size:12px;color:#378ADD">Open in Google Maps ↗</a>`);
+
+      const item = document.createElement('div');
+      item.className = 'legend-item';
+      item.innerHTML = `<div class="dot" style="background:${color}">${loc.label}</div>${loc.name}`;
+      item.addEventListener('click', () => { map.setView([loc.lat, loc.lng], 12); marker.openPopup(); });
+      legend.appendChild(item);
+    });
+
+    const bounds = L.latLngBounds(locations.map(l => [l.lat, l.lng]));
+    map.fitBounds(bounds, { padding: [50, 50] });
+  </script>
+</body>
+</html>
